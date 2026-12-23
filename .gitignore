@@ -1,1 +1,9 @@
-Proyecto_2/
+venv/
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.pytest_cache/
+# Archivos locales de Power BI Desktop
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
