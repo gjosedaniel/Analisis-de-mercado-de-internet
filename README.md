@@ -1,99 +1,74 @@
-# Análisis del Mercado de Internet en Argentina.
+# Análisis del mercado de internet en Argentina
 
-## Introducción.
-Este repositorio contiene un análisis integral sobre el mercado de conectividad a internet en Argentina, con un enfoque en:
+ETL validado y análisis exploratorio de los accesos a internet fijo en Argentina entre 2014 T1 y 2024 T2, con datos del ENACOM.
 
-- Identificar tendencias y oportunidades en el uso de tecnologías.
-- Velocidades de conexión y cobertura. Incluye procesos de ETL (Extracción, Transformación y Carga de datos), un Análisis Exploratorio de Datos (EDA) para una comprensión inicial del dataset, y conclusiones presentadas mediante un dashboard interactivo en formato .PBIX, con KPIs medibles y filtros adaptados a diversas necesidades.
+![Accesos por tecnología](docs/tecnologias.png)
 
-## Tabla de Contenido.
+## Resultados principales (2024 T2)
 
-1. Introducción
-2. Instalación y Requisitos
-3. Estructura del Proyecto
-4. Datos y Fuentes
-5. Metodología
-6. Reporte y KPIs
-7. Autor y Licencia
+- **11,56 millones de accesos**, con un crecimiento interanual de 2,7%, contra 11,1% en 2022 T2.
+- **Fibra sumó 706 mil accesos en un año y cablemódem perdió 130 mil.** Hoy tienen el 36,1% y el 50,8%.
+- **Hay dos brechas distintas:** en el norte falta cobertura (Formosa, 39,7 accesos cada 100 hogares) y en parte del sur falta velocidad (Chubut y Tierra del Fuego, 22 Mbps contra 139 de media).
 
-## Instalación y Requisitos.
+El detalle está en [`notebooks/eda.ipynb`](notebooks/eda.ipynb).
 
-### Pasos para iniciar:
-1. Clona este repositorio:
+## Cómo ejecutarlo
 
-    git clone (URL)
+Requiere Python 3.11.
 
-2. Navega al directorio del proyecto:
+```bash
+git clone https://github.com/gjosedaniel/Analisis-de-mercado-de-internet.git
+cd Analisis-de-mercado-de-internet
+python -m venv venv
+source venv/bin/activate        # Windows: venv\Scripts\activate
+pip install -r requirements.txt
 
-    cd (directorio-proyecto)
+python -m src.etl               # genera data/processed/*.csv
+pytest                          # valida los datos y las reglas
+jupyter nbconvert --to notebook --execute --inplace notebooks/eda.ipynb
+```
 
-3. Crea un entorno virtual:
+## Estructura
 
-    python -m venv venv
+```
+data/raw/Internet.xlsx     Fuente original, sin modificar
+data/processed/*.csv       Salida del ETL
+src/etl.py                 Limpieza y transformación
+src/validaciones.py        Reglas de calidad que detienen el proceso
+tests/                     Tests del ETL y de las reglas
+notebooks/eda.ipynb        Análisis y conclusiones
+dashboard/                 Informe de Power BI
+```
 
-4. Activa el entorno virtual:
+## Calidad de datos
 
-    - En Windows: venv\Scripts\activate
-    - En macOS/Linux: source venv/bin/act
+El ETL solo escribe los CSV si se cumplen estas reglas:
 
-5. Instala las dependencias necesarias:
+- 24 provincias por trimestre, sin trimestres salteados.
+- Clave Año-Trimestre-Provincia sin repetidos.
+- La suma provincial coincide con el total nacional (tolerancia de 0,1%).
 
-    pip install -r requirements.txt
+**Problemas encontrados en el Excel y su tratamiento**
 
-## Estructura del Proyecto.
-El proyecto está organizado de la siguiente manera:
+| Hoja | Problema | Tratamiento |
+|---|---|---|
+| `Accesos Por Tecnología` | Falta Buenos Aires en 2024 T1 | Se calcula como nacional menos resto y se marca en `Imputado`. Coincide con otras dos hojas |
+| `Accesos por rangos` | 2023 T4 está rotulado como 2024 T4 | Se corrige el año. Los totales coinciden en las 24 provincias |
+| `Dial-BAf` | 984 filas duplicadas | Se eliminan |
+| `Acc_vel_loc_sinrangos` | Encabezados que no corresponden a los datos | Se renombran |
+| `Velocidad_sin_Rangos` | 2022 T3 y 2023 T2 son copias de 2024 T1 | Se excluyen |
+| Hojas por localidad | Provincias en mayúsculas y sin tildes | Se normalizan |
 
-├── data/
-│   └── Archivos de datos en formato CSV generados a partir de Excel.
-├── notebooks/
-│   ├── ETL: Transformaciones y limpieza de datos.
-│   ├── EDA: Análisis exploratorio y visualización inicial de los datos.
-├── dashboard/
-│   └── Archivo visual interactivo (.PBIX) creado en Power BI.
-├── requirements.txt
-│   └── Lista de bibliotecas y dependencias necesarias.
-└── README.md
-    └── Documentación detallada sobre la metodología y resultados.
+**Límites que no se pueden corregir**
 
-## Datos y Fuentes.
+- En 2014 T1, penetración y accesos por rango traen solo 16 provincias.
+- El dato de dial-up se repite idéntico desde 2023 T3 y parece arrastrado.
+- Santa Cruz crece 71,7% interanual. Casi todo el salto ocurre en 2023 T4 y no tiene explicación en la fuente.
 
-**ENACOM Internet:**
-El Ente Nacional de Comunicaciones (ENACOM) regula las telecomunicaciones en Argentina, abarcando servicios de internet, telefonía y radiodifusión.
+## Dashboard
 
-## Metodología.
+`dashboard/Dashboard_P2.pbix` todavía usa los datos anteriores, hasta 2024 T1, y sus consultas apuntan a rutas locales. Está pendiente conectarlo a `data/processed`.
 
-### Proceso ETL:
-- Separación del archivo Excel por páginas.
-- Conversión del tipo de dato y corrección de errores.
-- Exportación de los datos limpios en formato CSV a la carpeta data.
+## Fuente
 
-### EDA (Exploración de Datos):
-- Análisis del crecimiento de conectividades por año.
-- Evaluación del crecimiento de conexiones por provincia entre 2014-2024.
-- Distribución tecnológica actual.
-- Evolución de tecnologías y accesos dial-up.
-
-## Reporte y KPIs
-El reporte cubre la evolución de tecnologías, velocidades de conexión y cobertura regional en Argentina desde 2014 hasta 2024. Utilizando un dashboard interactivo (.PBIX) desarrollado en Power BI, los usuarios pueden explorar:
-- Métricas detalladas.
-- Tendencias clave en internet y telecomunicaciones.
-
-## KPIs principales.
-
-1. **Reducción de accesos dial-up en Buenos Aires:**
-    **Objetivo:** Migrar usuarios de tecnologías obsoletas a banda ancha.
-    **Acciones sugeridas:**
-    - Incentivos: Subvenciones y descuentos.
-    - Publicidad segmentada enfocada en las ventajas de nuevas tecnologías.
-
-2. **Aumento de velocidad promedio en el sur de Argentina:**
-    **Objetivo:** Mejorar la infraestructura y capacidad de red en provincias rezagadas.
-    **Acciones sugeridas:**
-    - Evaluar infraestructura actual.
-    - Desarrollar ofertas comerciales enfocadas en equipos modernos.
-
-3. **Mejora de conectividad en el norte del país:**
-    **Objetivo:** Reducir la brecha digital en provincias con menor penetración.
-    **Acciones sugeridas:**
-    - Expansión estratégica de infraestructura.
-    - Programas promocionales para zonas rurales.
+[ENACOM](https://www.enacom.gob.ar/), Ente Nacional de Comunicaciones.
