@@ -80,6 +80,10 @@ El ETL solo escribe los CSV si se cumplen estas reglas:
 - Cada año muestra su último trimestre disponible: T4 en los años completos y T2 en 2024.
 - Sur: Neuquén, La Pampa, Río Negro, Tierra del Fuego, Chubut y Santa Cruz. Norte: Formosa, Chaco, Corrientes, Misiones y Santiago del Estero.
 
+## Créditos
+
+El diseño del dashboard parte de un proyecto de referencia de un compañero del bootcamp; el modelo de datos, las consultas y los KPI fueron rehechos.
+
 ## Fuente
 
 [ENACOM](https://www.enacom.gob.ar/), Ente Nacional de Comunicaciones.
