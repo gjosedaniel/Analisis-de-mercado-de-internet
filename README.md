@@ -67,7 +67,18 @@ El ETL solo escribe los CSV si se cumplen estas reglas:
 
 ## Dashboard
 
-`dashboard/Dashboard_P2.pbix` todavía usa los datos anteriores, hasta 2024 T1, y sus consultas apuntan a rutas locales. Está pendiente conectarlo a `data/processed`.
+![KPI del dashboard](docs/kpi.png)
+
+`dashboard/mercado_internet.pbix` se abre con Power BI Desktop y ya incluye los datos. Para actualizarlo, cambiar el parámetro `RutaDatos` por la ruta local de `data\processed\` (Transformar datos > Editar parámetros).
+
+| KPI (2024 T2) | Cálculo | Valor |
+|---|---|---|
+| Dial-up en Buenos Aires | Reducción desde 2023 T4 (5.900) hacia la meta de 5.000 | 0% |
+| Velocidad en el sur | Media ponderada por accesos, contra la media nacional | 51,35 de 139,25 Mbps (36,9%) |
+| Penetración en el norte | Accesos sobre hogares de las cinco provincias, contra la media nacional | 49,63 de 78,13 (63,5%) |
+
+- Cada año muestra su último trimestre disponible: T4 en los años completos y T2 en 2024.
+- Sur: Neuquén, La Pampa, Río Negro, Tierra del Fuego, Chubut y Santa Cruz. Norte: Formosa, Chaco, Corrientes, Misiones y Santiago del Estero.
 
 ## Fuente
 
